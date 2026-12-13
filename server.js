@@ -16,7 +16,11 @@ const MIME_TYPES = {
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
-  '.txt': 'text/plain; charset=utf-8'
+  '.txt': 'text/plain; charset=utf-8',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.mjs': 'text/javascript; charset=utf-8'
 };
 
 const server = http.createServer((req, res) => {
@@ -121,7 +125,7 @@ const server = http.createServer((req, res) => {
         <div class="btn">Open :3000</div>
       </a>
 
-      <a href="/kumar/index.html" target="_blank" class="card">
+      <a href="/index.html" target="_blank" class="card">
         <div>
           <div class="card-title">MSN Communication & MeeSeva Portal (HTML)</div>
           <div class="card-desc">Standalone HTML5/Tailwind/CSS portal with complete services catalog</div>
@@ -137,7 +141,7 @@ const server = http.createServer((req, res) => {
         <div class="btn">Launch Demo</div>
       </a>
 
-      <a href="/kumar/public/exit-dialog-demo.html" target="_blank" class="card">
+      <a href="/public/exit-dialog-demo.html" target="_blank" class="card">
         <div>
           <div class="card-title">Exit Confirmation Dialog Demo</div>
           <div class="card-desc">Exit intent modal preview with retention offer & confirmation</div>
@@ -151,7 +155,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let filePath = path.join(ROOT_DIR, reqPath);
+  let filePath = path.resolve(ROOT_DIR, '.' + reqPath);
+  if (!filePath.startsWith(ROOT_DIR)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('403 Forbidden');
+    return;
+  }
   if (!fs.existsSync(filePath)) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('404 Not Found');
@@ -175,7 +184,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(500, { 'Content-Type': 'text/plain' });
       res.end('Server Error: ' + err.code);
     } else {
-      res.writeHead(200, { 'Content-Type': contentType });
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Cache-Control': 'no-cache'
+      });
       res.end(content);
     }
   });

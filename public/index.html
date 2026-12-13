@@ -6,11 +6,11 @@
     <title>MSN Communication & MeeSeva Services Portal</title>
     <meta name="description" content="Official digital service center portal for MeeSeva, government utilities, certificates, and document management.">
     <!-- Favicon & Brand Icons -->
-    <link rel="icon" type="image/png" href="msn-logo.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="msn-logo.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="msn-logo.png">
-    <link rel="shortcut icon" href="favicon.ico">
-    <link rel="apple-touch-icon" href="msn-logo.png">
+    <link rel="icon" type="image/png" href="./msn-logo.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./msn-logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./msn-logo.png">
+    <link rel="shortcut icon" href="./favicon.ico">
+    <link rel="apple-touch-icon" href="./msn-logo.png">
     <!-- Google Fonts & Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -199,9 +199,15 @@
         .menu-action-item:hover { background: var(--primary-soft); }
         .menu-action-item .sub-text { font-size: 11px; color: var(--text-muted); }
 
+        .hidden {
+            display: none;
+        }
+
         /* Compact Service Row */
         .service-row {
             background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid var(--border-subtle);
             border-radius: 12px;
             padding: 12px 16px;
@@ -310,7 +316,10 @@
             color: var(--text-main);
             outline: none;
         }
-        .gov-input:focus { border-color: var(--primary); ring: 2px ring-indigo-500/20; }
+        .gov-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
 
         .btn-primary {
             background: var(--primary);
@@ -512,7 +521,7 @@
         <nav id="mainNav" class="flex items-center justify-between">
             <!-- Brand & Portal Name -->
             <div class="flex items-center gap-3">
-                <img src="msn-logo.png" alt="MSN Communications" class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-sm border border-[var(--border-subtle)] shrink-0" />
+                <img src="./msn-logo.png" alt="MSN Communications" class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-sm border border-[var(--border-subtle)] shrink-0" />
                 <div>
                     <h1 class="text-xs md:text-sm font-bold tracking-tight text-[var(--text-main)] flex items-center gap-2">
                         <span>MSN COMMUNICATIONS</span>
@@ -684,7 +693,7 @@
         <section id="authSection" class="w-full max-w-md mx-auto py-3 sm:py-6">
             <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 shadow-xl">
                 <div class="text-center mb-4">
-                    <img src="msn-logo.png" alt="MSN Communications" class="w-16 h-16 rounded-2xl object-contain bg-white p-1 mx-auto mb-2 shadow-lg border border-[var(--border-subtle)]" />
+                    <img src="./msn-logo.png" alt="MSN Communications" class="w-16 h-16 rounded-2xl object-contain bg-white p-1 mx-auto mb-2 shadow-lg border border-[var(--border-subtle)]" />
                     <h2 class="text-xl font-bold text-[var(--text-main)]">MSN COMMUNICATIONS</h2>
                     <p class="text-xs text-[var(--text-muted)] mt-0.5">Meesava & Online Works • Digital Services</p>
                 </div>
@@ -863,37 +872,37 @@
                                         <p class="text-[10px] text-[var(--text-muted)]">Official UIDAI print • ₹50</p>
                                     </div>
                                 </div>
-                                <button onclick="MSN.openApplyModal('ms-1', 'meeseva')" class="btn-primary text-xs py-1 px-2.5">Apply</button>
+                                <button onclick="MSN.openApplyModal('aadhaar-4', 'online', '1. Aadhaar Services')" class="btn-primary text-xs py-1 px-2.5">Apply</button>
                             </div>
                             <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
                                     <span class="text-lg">📜</span>
                                     <div>
                                         <p class="text-xs font-bold text-[var(--text-main)]">Income Certificate</p>
-                                        <p class="text-[10px] text-[var(--text-muted)]">Revenue Dept • ₹45</p>
+                                        <p class="text-[10px] text-[var(--text-muted)]">Revenue Dept • ₹80</p>
+                                    </div>
+                                </div>
+                                <button onclick="MSN.openApplyModal('ms-1', 'meeseva')" class="btn-primary text-xs py-1 px-2.5">Apply</button>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-lg">🏛️</span>
+                                    <div>
+                                        <p class="text-xs font-bold text-[var(--text-main)]">Registration & EC Copy</p>
+                                        <p class="text-[10px] text-[var(--text-muted)]">Stamps & Reg • ₹100</p>
                                     </div>
                                 </div>
                                 <button onclick="MSN.openApplyModal('ms-2', 'meeseva')" class="btn-primary text-xs py-1 px-2.5">Apply</button>
                             </div>
                             <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="text-lg">🏛️</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-[var(--text-main)]">Integrated Caste Certificate</p>
-                                        <p class="text-[10px] text-[var(--text-muted)]">SC/ST/BC Category • ₹45</p>
-                                    </div>
-                                </div>
-                                <button onclick="MSN.openApplyModal('ms-3', 'meeseva')" class="btn-primary text-xs py-1 px-2.5">Apply</button>
-                            </div>
-                            <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between">
-                                <div class="flex items-center gap-2.5">
                                     <span class="text-lg">🌾</span>
                                     <div>
                                         <p class="text-xs font-bold text-[var(--text-main)]">Ration Card Application</p>
-                                        <p class="text-[10px] text-[var(--text-muted)]">Civil Supplies • ₹45</p>
+                                        <p class="text-[10px] text-[var(--text-muted)]">Civil Supplies • ₹80</p>
                                     </div>
                                 </div>
-                                <button onclick="MSN.openApplyModal('ms-6', 'meeseva')" class="btn-primary text-xs py-1 px-2.5">Apply</button>
+                                <button onclick="MSN.openApplyModal('ms-3', 'meeseva')" class="btn-primary text-xs py-1 px-2.5">Apply</button>
                             </div>
                         </div>
                     </div>
@@ -1215,13 +1224,16 @@
                             <!-- KPI Badges -->
                             <div class="flex items-center gap-3 text-xs flex-wrap">
                                 <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
-                                    <span class="text-[var(--text-dim)]">Customers:</span> <strong id="kpiTotalCustomers" class="text-white">124</strong>
+                                    <span class="text-[var(--text-dim)]">Customers:</span> <strong id="kpiTotalCustomers" class="text-[var(--text-main)]">124</strong>
                                 </div>
                                 <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
                                     <span class="text-[var(--text-dim)]">Owners:</span> <strong id="kpiTotalOwners" class="text-indigo-400">4</strong>
                                 </div>
                                 <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
                                     <span class="text-[var(--text-dim)]">Pending:</span> <strong id="kpiPendingTasks" class="text-amber-400">0</strong>
+                                </div>
+                                <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
+                                    <span class="text-[var(--text-dim)]">Completed:</span> <strong id="kpiCompletedTasks" class="text-emerald-400">0</strong>
                                 </div>
                                 <div class="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
                                     <span class="text-[var(--text-dim)]">Revenue:</span> <strong id="kpiTotalRevenue" class="text-emerald-400">₹0</strong>
@@ -2063,6 +2075,20 @@
          */
 
         const MSN = {
+            env: (() => {
+                const loc = (typeof window !== 'undefined' && window.location) ? window.location : { hostname: '', port: '', origin: '' };
+                const host = loc.hostname || '';
+                const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host.endsWith('.local');
+                const isProduction = host === 'msncommunications.com' || host.endsWith('.msncommunications.com');
+                return {
+                    host,
+                    port: loc.port || '',
+                    origin: loc.origin || '',
+                    isLocal,
+                    isProduction,
+                    nextAppOrigin: isLocal ? 'http://localhost:3000' : (loc.origin || '')
+                };
+            })(),
             currentUser: {
                 name: 'Rohith Kumar',
                 email: 'rohith.kumar@gmail.com',
@@ -2366,8 +2392,10 @@
             // Initialization
             init() {
                 this.loadFromStorage();
+                this.syncFromHash();
                 this.setupTheme();
                 this.setupNav();
+                this.setupGlobalListeners();
                 this.renderRoleUI();
                 this.renderMeeSevaServices();
                 this.renderOnlineCategories();
@@ -2375,11 +2403,75 @@
                 this.renderCustomerLedger();
                 this.renderOwnerDesk();
                 this.renderAdminDashboard();
-                this.logAudit("SYSTEM_INIT", "Portal initialized with GovTech Enterprise Engine");
+                this.logAudit("SYSTEM_INIT", `Portal initialized (${this.env.isLocal ? 'Local Server' : 'Production'})`);
+            },
+
+            setupGlobalListeners() {
+                if (this._listenersBound) return;
+                this._listenersBound = true;
+
+                window.addEventListener('hashchange', () => {
+                    this.syncFromHash();
+                    if (this.currentUser.isAuthenticated) {
+                        this.renderRoleUI();
+                    }
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.gov-modal-backdrop.active').forEach(modal => {
+                            modal.classList.remove('active');
+                        });
+                        closeThreeDotMenu();
+                    }
+                });
+
+                document.querySelectorAll('.gov-modal-backdrop').forEach(backdrop => {
+                    backdrop.addEventListener('click', (e) => {
+                        if (e.target === backdrop) {
+                            backdrop.classList.remove('active');
+                        }
+                    });
+                });
+            },
+
+            syncFromHash() {
+                const rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+                if (!rawHash) return;
+                if (['customer', 'meeseva', 'online', 'documents', 'history'].includes(rawHash)) {
+                    this.activeTab = rawHash;
+                    if (this.currentUser.role !== 'Customer') {
+                        this.currentUser.role = 'Customer';
+                    }
+                } else if (rawHash === 'owner') {
+                    this.currentUser.role = 'Owner';
+                } else if (rawHash === 'admin') {
+                    this.currentUser.role = 'Super Admin';
+                }
+            },
+
+            updateUrlHash(hashName) {
+                if (!hashName || !window.history || !window.history.replaceState) return;
+                const nextHash = '#' + hashName;
+                if (window.location.hash !== nextHash) {
+                    try {
+                        window.history.replaceState(null, '', nextHash);
+                    } catch (e) {
+                        // Ignore history restrictions
+                    }
+                }
             },
 
             loadFromStorage() {
                 try {
+                    const savedUser = localStorage.getItem('msn_current_user');
+                    if (savedUser) {
+                        const parsedUser = JSON.parse(savedUser);
+                        if (parsedUser && typeof parsedUser === 'object') {
+                            this.currentUser = Object.assign({}, this.currentUser, parsedUser);
+                        }
+                    }
+
                     const savedTheme = localStorage.getItem('msn_theme');
                     if (savedTheme) this.theme = savedTheme;
 
@@ -2469,6 +2561,7 @@
 
             saveState() {
                 try {
+                    localStorage.setItem('msn_current_user', JSON.stringify(this.currentUser));
                     localStorage.setItem('msn_theme', this.theme);
                     localStorage.setItem('msn_lang', this.currentLanguage);
                     localStorage.setItem('msn_apps_ledger', JSON.stringify(this.applications));
@@ -2530,14 +2623,18 @@
             applyLanguage(lang) {
                 this.currentLanguage = lang;
                 const t = this.translations[lang] || this.translations.EN;
-                document.getElementById('lblNavMeeSeva').textContent = t.lblNavMeeSeva;
-                document.getElementById('lblNavOnlineWorks').textContent = t.lblNavOnlineWorks;
-                document.getElementById('lblNavDocs').textContent = t.lblNavDocs;
-                document.getElementById('lblNavHistory').textContent = t.lblNavHistory;
-                document.getElementById('txtMeeSevaTitle').textContent = t.txtMeeSevaTitle;
-                document.getElementById('txtMeeSevaSub').textContent = t.txtMeeSevaSub;
-                document.getElementById('txtOnlineTitle').textContent = t.txtOnlineTitle;
-                document.getElementById('txtOnlineSub').textContent = t.txtOnlineSub;
+                const setTxt = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && val !== undefined) el.textContent = val;
+                };
+                setTxt('lblNavMeeSeva', t.lblNavMeeSeva);
+                setTxt('lblNavOnlineWorks', t.lblNavOnlineWorks);
+                setTxt('lblNavDocs', t.lblNavDocs);
+                setTxt('lblNavHistory', t.lblNavHistory);
+                setTxt('txtMeeSevaTitle', t.txtMeeSevaTitle);
+                setTxt('txtMeeSevaSub', t.txtMeeSevaSub);
+                setTxt('txtOnlineTitle', t.txtOnlineTitle);
+                setTxt('txtOnlineSub', t.txtOnlineSub);
 
                 // Lang toggle buttons
                 ['EN', 'TE', 'HI'].forEach(l => {
@@ -2624,11 +2721,13 @@
                     document.getElementById('viewOwnerDesk').classList.remove('hidden');
                     if (navTabs) navTabs.classList.add('hidden'); // Owner stays focused on Task Desk
                     if (mobileQuickNav) mobileQuickNav.classList.add('hidden');
+                    this.updateUrlHash('owner');
                     this.renderOwnerDesk();
                 } else if (this.currentUser.role === 'Super Admin') {
                     document.getElementById('viewAdminDashboard').classList.remove('hidden');
                     if (navTabs) navTabs.classList.add('hidden'); // Admin stays on Command Center
                     if (mobileQuickNav) mobileQuickNav.classList.add('hidden');
+                    this.updateUrlHash('admin');
                     this.renderAdminDashboard();
                 } else {
                     if (navTabs) navTabs.classList.remove('hidden');
@@ -2643,10 +2742,14 @@
                 if (nameEl) nameEl.textContent = this.currentUser.fullName || this.currentUser.name || 'Citizen User';
                 if (emailEl) emailEl.textContent = this.currentUser.email || this.currentUser.phone || '';
 
-                const totalApps = this.customerApplications.length;
-                const inReview = this.customerApplications.filter(a => a.status === 'Submitted' || a.status === 'In Progress').length;
-                const completed = this.customerApplications.filter(a => a.status === 'Completed' || a.status === 'Approved').length;
-                const vaultDocsCount = Object.keys(this.uploadedLockerFiles).length;
+                const appsList = Array.isArray(this.applications) ? this.applications : [];
+                const myApps = appsList.filter(a =>
+                    a.phone === this.currentUser.phone || a.email === this.currentUser.email
+                );
+                const totalApps = myApps.length;
+                const inReview = myApps.filter(a => ['Pending', 'Accepted', 'Submitted', 'In Progress'].includes(a.status)).length;
+                const completed = myApps.filter(a => a.status === 'Completed' || a.status === 'Approved').length;
+                const vaultDocsCount = Object.keys(this.uploadedLockerFiles || {}).length;
 
                 const elTotal = document.getElementById('custStatTotalApps');
                 const elReview = document.getElementById('custStatInReview');
@@ -2659,7 +2762,6 @@
             },
 
             switchMainTab(tab) {
-                this.activeTab = tab;
                 const tabViews = {
                     customer: 'viewCustomerDashboard',
                     meeseva: 'viewMeeSeva',
@@ -2668,12 +2770,23 @@
                     history: 'viewHistory'
                 };
 
+                const normalizedTab = tabViews[tab] ? tab : 'meeseva';
+                this.activeTab = normalizedTab;
+
                 const tabButtons = {
                     customer: 'btnTabCustomer',
                     meeseva: 'btnTabMeeSeva',
                     online: 'btnTabOnlineWorks',
                     documents: 'btnTabDocs',
                     history: 'btnTabHistory'
+                };
+
+                const mobileTabButtons = {
+                    customer: 'btnMobileTabCustomer',
+                    meeseva: 'btnMobileTabMeeSeva',
+                    online: 'btnMobileTabOnline',
+                    documents: 'btnMobileTabDocs',
+                    history: 'btnMobileTabHistory'
                 };
 
                 // Hide all customer tabs
@@ -2688,27 +2801,29 @@
                     if (btn) btn.classList.remove('active');
                 });
 
+                // Update mobile button highlights
+                Object.keys(mobileTabButtons).forEach(key => {
+                    const mBtn = document.getElementById(mobileTabButtons[key]);
+                    if (mBtn) {
+                        if (key === normalizedTab) {
+                            mBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-indigo-600 text-white shrink-0 shadow-sm';
+                        } else {
+                            mBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] shrink-0';
+                        }
+                    }
+                });
+
                 // Show selected
-                const activeViewId = tabViews[tab] || 'viewMeeSeva';
-                const activeBtnId = tabButtons[tab] || 'btnTabMeeSeva';
-                const activeViewEl = document.getElementById(activeViewId);
-                const activeBtnEl = document.getElementById(activeBtnId);
+                const activeViewEl = document.getElementById(tabViews[normalizedTab]);
+                const activeBtnEl = document.getElementById(tabButtons[normalizedTab]);
                 if (activeViewEl) activeViewEl.classList.remove('hidden');
                 if (activeBtnEl) activeBtnEl.classList.add('active');
 
-                // Update mobile button highlights
-                const mobCustomerBtn = document.getElementById('btnMobileTabCustomer');
-                if (mobCustomerBtn) {
-                    if (tab === 'customer') {
-                        mobCustomerBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-indigo-600 text-white shrink-0 shadow-sm';
-                    } else {
-                        mobCustomerBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] shrink-0';
-                    }
-                }
+                this.updateUrlHash(normalizedTab);
 
-                if (tab === 'customer') this.renderCustomerDashboard();
-                if (tab === 'history') this.renderCustomerLedger();
-                if (tab === 'documents') this.renderDocumentLocker();
+                if (normalizedTab === 'customer') this.renderCustomerDashboard();
+                if (normalizedTab === 'history') this.renderCustomerLedger();
+                if (normalizedTab === 'documents') this.renderDocumentLocker();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             },
 
@@ -2764,9 +2879,11 @@
                 let totalMatches = 0;
 
                 this.onlineCategories.forEach((cat, index) => {
-                    const matchingSubs = cat.subServices.filter(sub => 
-                        sub.name.toLowerCase().includes(q) || sub.desc.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q)
-                    );
+                    const matchingSubs = cat.subServices
+                        .map((sub, origIdx) => ({ sub, origIdx }))
+                        .filter(({ sub }) =>
+                            sub.name.toLowerCase().includes(q) || sub.desc.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q)
+                        );
 
                     if (matchingSubs.length === 0) return;
                     totalMatches += matchingSubs.length;
@@ -2776,10 +2893,11 @@
 
                     // Auto-open if actively searching
                     const isOpen = q.length > 0 || index === 0;
+                    const safeCatName = cat.name.replace(/'/g, "\\'");
 
                     let subRowsHtml = '';
-                    matchingSubs.forEach((sub, subIdx) => {
-                        const subId = `${cat.key}-${subIdx}`;
+                    matchingSubs.forEach(({ sub, origIdx }) => {
+                        const subId = `${cat.key}-${origIdx}`;
                         subRowsHtml += `
                             <div class="service-row">
                                 <div class="flex items-center gap-3">
@@ -2792,7 +2910,7 @@
                                 <div class="service-actions flex items-center gap-3 flex-shrink-0">
                                     <span class="text-xs font-semibold text-emerald-400">₹${sub.price}</span>
                                     <span class="text-[11px] text-[var(--text-dim)] hidden sm:inline">${sub.time}</span>
-                                    <button onclick="MSN.openApplyModal('${subId}', 'online', '${cat.name}')" class="btn-primary text-xs py-1 px-3">
+                                    <button onclick="MSN.openApplyModal('${subId}', 'online', '${safeCatName}')" class="btn-primary text-xs py-1 px-3">
                                         Apply
                                     </button>
                                 </div>
@@ -2955,6 +3073,10 @@
             printCurrentDocument() {
                 if (!this.activePreviewDoc) return;
                 const w = window.open('', '_blank');
+                if (!w) {
+                    this.showToast("Popup Blocked", "Please allow popups to print this document.", "⚠️");
+                    return;
+                }
                 w.document.write(`
                     <html>
                     <head><title>Print - ${this.activePreviewDoc.label}</title></head>
@@ -3051,22 +3173,23 @@
 
             openApplyModal(serviceId, categoryType, categoryName = '') {
                 let service = null;
+                let resolvedCategory = categoryName || 'MeeSeva';
                 if (categoryType === 'meeseva') {
                     service = this.meesevaServices.find(s => s.id === serviceId);
                 } else {
                     // Extract catKey & subIdx
-                    const parts = serviceId.split('-');
-                    const catKey = parts[0];
-                    const subIdx = parseInt(parts[1], 10);
+                    const lastDash = serviceId.lastIndexOf('-');
+                    const catKey = lastDash > -1 ? serviceId.slice(0, lastDash) : serviceId;
+                    const subIdx = lastDash > -1 ? parseInt(serviceId.slice(lastDash + 1), 10) : 0;
                     const cat = this.onlineCategories.find(c => c.key === catKey);
                     if (cat && cat.subServices[subIdx]) {
-                        service = cat.subServices[subIdx];
-                        service.key = serviceId;
+                        service = { ...cat.subServices[subIdx], key: serviceId, category: cat.name };
+                        resolvedCategory = cat.name;
                     }
                 }
 
                 if (!service) return;
-                this.activeServiceForApply = service;
+                this.activeServiceForApply = { ...service, category: service.category || resolvedCategory };
 
                 document.getElementById('modalServiceTitle').textContent = service.name;
                 document.getElementById('modalServiceSubtitle').textContent = service.desc || 'Submit application for official processing';
@@ -3390,6 +3513,10 @@
                 if (!p) return;
 
                 const w = window.open('', '_blank');
+                if (!w) {
+                    this.showToast("Popup Blocked", "Please allow popups to print the payment receipt.", "⚠️");
+                    return;
+                }
                 w.document.write(`
                     <html>
                     <head><title>Receipt - ${p.txnId}</title></head>
@@ -3646,13 +3773,17 @@
             // ==================== SUPER ADMIN DASHBOARD ====================
             renderAdminDashboard() {
                 // KPIs
-                document.getElementById('kpiTotalCustomers').textContent = 124;
-                document.getElementById('kpiTotalOwners').textContent = 4;
-                document.getElementById('kpiPendingTasks').textContent = this.applications.filter(a => a.status === 'Pending').length;
-                document.getElementById('kpiCompletedTasks').textContent = this.applications.filter(a => a.status === 'Completed').length;
-                
+                const setKpi = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = val;
+                };
+                setKpi('kpiTotalCustomers', 124);
+                setKpi('kpiTotalOwners', 4);
+                setKpi('kpiPendingTasks', this.applications.filter(a => a.status === 'Pending').length);
+                setKpi('kpiCompletedTasks', this.applications.filter(a => a.status === 'Completed').length);
+
                 const totalRev = this.payments.reduce((sum, p) => sum + (p.status === 'Successful' ? (p.amount || 0) : 0), 0);
-                document.getElementById('kpiTotalRevenue').textContent = `₹${totalRev}`;
+                setKpi('kpiTotalRevenue', `₹${totalRev}`);
 
                 this.renderAdminServicesTable();
                 this.renderAdminAllAppsTable();
@@ -3727,9 +3858,11 @@
                 if (type === 'meeseva') {
                     service = this.meesevaServices.find(s => s.id === key);
                 } else {
-                    const parts = key.split('-');
-                    const cat = this.onlineCategories.find(c => c.key === parts[0]);
-                    if (cat) service = cat.subServices[parseInt(parts[1], 10)];
+                    const lastDash = key.lastIndexOf('-');
+                    const catKey = lastDash > -1 ? key.slice(0, lastDash) : key;
+                    const subIdx = lastDash > -1 ? parseInt(key.slice(lastDash + 1), 10) : 0;
+                    const cat = this.onlineCategories.find(c => c.key === catKey);
+                    if (cat) service = cat.subServices[subIdx];
                 }
 
                 if (!service) return;
@@ -3770,10 +3903,12 @@
                         s.url = url;
                     }
                 } else {
-                    const parts = key.split('-');
-                    const cat = this.onlineCategories.find(c => c.key === parts[0]);
-                    if (cat && cat.subServices[parseInt(parts[1], 10)]) {
-                        const s = cat.subServices[parseInt(parts[1], 10)];
+                    const lastDash = key.lastIndexOf('-');
+                    const catKey = lastDash > -1 ? key.slice(0, lastDash) : key;
+                    const subIdx = lastDash > -1 ? parseInt(key.slice(lastDash + 1), 10) : 0;
+                    const cat = this.onlineCategories.find(c => c.key === catKey);
+                    if (cat && cat.subServices[subIdx]) {
+                        const s = cat.subServices[subIdx];
                         s.name = name;
                         s.desc = desc;
                         s.price = price;
@@ -4149,7 +4284,27 @@
         function handleAuthLogin(event) {
             event.preventDefault();
             const identifier = document.getElementById('authIdentifier').value.trim();
+            const password = document.getElementById('authPassword').value;
             const otpGroup = document.getElementById('otpInputGroup');
+
+            if (staticAuthMode === 'signup') {
+                const fullNameEl = document.getElementById('authFullName');
+                const confirmEl = document.getElementById('authConfirmPassword');
+                const fullName = fullNameEl ? fullNameEl.value.trim() : '';
+                const confirmPassword = confirmEl ? confirmEl.value : '';
+
+                if (!fullName) {
+                    alert("Please enter your full name to create an account.");
+                    if (fullNameEl) fullNameEl.focus();
+                    return;
+                }
+                if (password !== confirmPassword) {
+                    alert("Passwords do not match. Please re-enter your confirmation password.");
+                    if (confirmEl) confirmEl.focus();
+                    return;
+                }
+                MSN.currentUser.name = fullName;
+            }
 
             if (!otpGroup.classList.contains('hidden')) {
                 const otpVal = document.getElementById('otpValue').value.trim();
@@ -4167,8 +4322,14 @@
             let role = 'Customer';
             if (identifier.toLowerCase().includes('owner') || identifier === '8125898068') {
                 role = 'Owner';
+                if (staticAuthMode !== 'signup') MSN.currentUser.name = 'Mandan Rohith (Center Owner)';
             } else if (identifier.toLowerCase().includes('admin')) {
                 role = 'Super Admin';
+                if (staticAuthMode !== 'signup') MSN.currentUser.name = 'System Administrator';
+            } else if (staticAuthMode !== 'signup') {
+                MSN.currentUser.name = identifier.toLowerCase() === 'rohith.kumar@gmail.com'
+                    ? 'Rohith Kumar'
+                    : (identifier.includes('@') ? identifier.split('@')[0] : 'Citizen User');
             }
 
             MSN.currentUser.isAuthenticated = true;
@@ -4176,13 +4337,15 @@
             MSN.currentUser.phone = identifier.includes('@') ? '8125898068' : identifier;
             MSN.currentUser.role = role;
 
+            MSN.saveState();
             MSN.renderRoleUI();
-            MSN.showToast("Signed In", `Welcome to MSN Portal (${role})`, "👋");
-            MSN.logAudit("AUTH_LOGIN", `User signed in with ${identifier} as ${role}`);
+            MSN.showToast(staticAuthMode === 'signup' ? "Account Created" : "Signed In", `Welcome to MSN Portal (${role})`, "👋");
+            MSN.logAudit(staticAuthMode === 'signup' ? "AUTH_SIGNUP" : "AUTH_LOGIN", `User signed in with ${identifier} as ${role}`);
         }
 
         function signOutUser() {
             MSN.currentUser.isAuthenticated = false;
+            MSN.saveState();
             MSN.renderRoleUI();
             MSN.showToast("Signed Out", "Session ended securely.");
             MSN.logAudit("AUTH_LOGOUT", "User terminated current session");
@@ -4343,6 +4506,9 @@
         function toggleStaticAuth() {
             setStaticAuthMode(staticAuthMode === 'login' ? 'signup' : 'login');
         }
+
+        // Expose MSN globally for inline handlers & diagnostics
+        window.MSN = MSN;
 
         // Start Application
         window.addEventListener('DOMContentLoaded', () => {

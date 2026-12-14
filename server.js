@@ -33,28 +33,43 @@ const server = http.createServer((req, res) => {
 <head>
   <meta charset="UTF-8">
   <title>Project Hub - All Files & Portals</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #0f172a;
       color: #f8fafc;
       margin: 0;
-      padding: 40px 20px;
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding: calc(clamp(1.25rem, 4vw, 2.5rem) + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(clamp(1.25rem, 4vw, 2.5rem) + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
       display: flex;
       justify-content: center;
     }
     .container {
-      max-width: 780px;
+      max-width: min(100%, 820px);
       width: 100%;
     }
     h1 {
-      font-size: 28px;
+      font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.75rem);
       margin-bottom: 8px;
       color: #38bdf8;
     }
     p {
       color: #94a3b8;
+      font-size: clamp(0.875rem, 0.85rem + 0.25vw, 1rem);
       margin-bottom: 24px;
     }
     .badge {
@@ -68,20 +83,23 @@ const server = http.createServer((req, res) => {
       margin-bottom: 20px;
     }
     .grid {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
       gap: 16px;
     }
     .card {
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 20px;
+      padding: clamp(1rem, 2.5vw, 1.25rem);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       text-decoration: none;
       color: inherit;
+      min-height: 44px;
       transition: all 0.2s ease;
     }
     .card:hover {
@@ -90,7 +108,7 @@ const server = http.createServer((req, res) => {
       transform: translateY(-2px);
     }
     .card-title {
-      font-size: 18px;
+      font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
       font-weight: 600;
       color: #f1f5f9;
       margin-bottom: 4px;
@@ -100,10 +118,15 @@ const server = http.createServer((req, res) => {
       color: #94a3b8;
     }
     .btn {
-      padding: 8px 16px;
+      padding: 10px 16px;
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: #0284c7;
       color: #fff;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 13px;
       font-weight: 500;
       white-space: nowrap;

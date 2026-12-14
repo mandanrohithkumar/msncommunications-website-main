@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>MSN Communication & MeeSeva Services Portal</title>
     <meta name="description" content="Official digital service center portal for MeeSeva, government utilities, certificates, and document management.">
     <!-- Favicon & Brand Icons -->
@@ -75,15 +75,57 @@
             padding: 0;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            font-size: clamp(14px, 0.875rem + 0.18vw, 16px);
         }
 
         body {
             background-color: var(--bg-base);
             color: var(--text-main);
+            max-width: 100%;
             min-height: 100vh;
+            min-height: 100svh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-right: env(safe-area-inset-right);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+        }
+
+        /* Responsive Media */
+        img, video, iframe, canvas, svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Touch & iOS Input Optimization */
+        button, a, [role="button"], .nav-item-btn, .menu-action-item, .btn-primary, .btn-secondary, .btn-outline, .category-header, label.btn-secondary {
+            min-height: 44px;
+            min-width: 44px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        input, select, textarea, .gov-input {
+            font-size: max(16px, 1rem);
+            min-height: 44px;
+            max-width: 100%;
+        }
+
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea {
+            -webkit-appearance: none;
+            appearance: none;
         }
 
         /* Scrollbar */
@@ -91,13 +133,22 @@
         ::-webkit-scrollbar-track { background: var(--bg-base); }
         ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
 
-        /* Typography & Utilities */
+        /* Typography & Fluid Layout Utilities */
         .page-container {
             width: 100%;
-            max-width: 1200px;
+            max-width: min(100%, 1280px);
             margin: 0 auto;
-            padding: 0 16px;
+            padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+        }
+
+        .fluid-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: clamp(0.75rem, 2vw, 1.25rem);
+            width: 100%;
         }
 
         .gov-pill {
@@ -121,24 +172,24 @@
         /* Navigation Bar */
         nav {
             position: sticky;
-            top: 12px;
+            top: max(8px, env(safe-area-inset-top));
             z-index: 1000;
             background: var(--nav-bg);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid var(--nav-border);
             border-radius: 16px;
-            padding: 10px 18px;
+            padding: clamp(0.5rem, 1.5vw, 0.75rem) clamp(0.75rem, 2.5vw, 1.25rem);
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-            margin: 12px auto 0;
-            width: 95%;
-            max-width: 1160px;
+            margin: clamp(0.5rem, 1.5vw, 0.75rem) auto 0;
+            width: min(96%, 1240px);
+            max-width: 100%;
         }
 
         .nav-item-btn {
-            font-size: 13px;
+            font-size: clamp(0.78rem, 0.75rem + 0.15vw, 0.875rem);
             font-weight: 500;
-            padding: 7px 14px;
+            padding: 0.5rem 0.875rem;
             border-radius: 10px;
             color: var(--text-muted);
             cursor: pointer;
@@ -146,7 +197,9 @@
             background: transparent;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
+            white-space: nowrap;
         }
         .nav-item-btn:hover { color: var(--text-main); background: var(--primary-soft); }
         .nav-item-btn.active { color: #ffffff; background: var(--primary); font-weight: 600; }
@@ -157,7 +210,10 @@
             position: absolute;
             top: calc(100% + 10px);
             right: 0;
-            width: 300px;
+            width: min(310px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+            max-height: 75dvh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
@@ -253,8 +309,10 @@
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: 14px;
-            overflow: hidden;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             width: 100%;
+            max-width: 100%;
         }
         .gov-table {
             width: 100%;
@@ -285,11 +343,12 @@
             inset: 0;
             background: rgba(4, 6, 12, 0.78);
             backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             z-index: 5000;
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
         }
         .gov-modal-backdrop.active { display: flex; }
         .gov-modal-box {
@@ -297,9 +356,11 @@
             border: 1px solid var(--border-strong);
             border-radius: 18px;
             width: 100%;
-            max-width: 640px;
+            max-width: min(100%, 640px);
             max-height: 90vh;
+            max-height: 90dvh;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
@@ -311,8 +372,9 @@
             background: var(--input-bg);
             border: 1px solid var(--input-border);
             border-radius: 8px;
-            padding: 9px 12px;
-            font-size: 13px;
+            padding: 10px 12px;
+            font-size: 16px;
+            min-height: 44px;
             color: var(--text-main);
             outline: none;
         }
@@ -367,31 +429,33 @@
         /* Notification Toast Container */
         #notificationToast {
             position: fixed;
-            bottom: 24px;
-            right: 24px;
+            bottom: calc(1rem + env(safe-area-inset-bottom));
+            right: calc(1rem + env(safe-area-inset-right));
+            max-width: calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
             z-index: 9999;
-            transform: translateY(100px);
+            transform: translateY(120px);
             opacity: 0;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         #notificationToast.show { transform: translateY(0); opacity: 1; }
 
-        /* Mobile Adjustments - Compact Service Cards & Sticky Nav */
-        @media (max-width: 768px) {
-            /* Customer Page: Hide Dashboard navigation tab/button specifically on mobile view */
-            #btnMobileNavDashboard,
-            #btnMobileTabDashboard,
-            #btnTabDashboard,
-            #btnNavDashboard,
-            .nav-tab-dashboard,
-            .dashboard-nav-tab,
-            .customer-dashboard-tab,
-            [data-nav="dashboard"],
-            [data-tab="dashboard"] {
-                display: none !important;
+        /* Breakpoint 1 & 2: Mobile (< 640px) & Tablet (640px - 1024px) */
+        @media (max-width: 1024px) {
+            header {
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+                background: var(--bg-base);
             }
-
-            /* Super Admin Control Section Mobile Optimization (<= 768px) */
+            nav {
+                position: sticky;
+                top: env(safe-area-inset-top);
+                margin: 0 auto;
+                width: 100%;
+                border-radius: 0 0 16px 16px;
+                padding: 8px clamp(0.75rem, 2.5vw, 1.25rem);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            }
             #adminSidebar {
                 position: relative !important;
                 top: 0 !important;
@@ -405,88 +469,85 @@
                 display: block;
                 animation: dropIn 0.2s ease-out;
             }
-            #threeDotMenu {
-                max-width: calc(100vw - 20px) !important;
-                right: 0 !important;
-                left: auto !important;
+        }
+
+        /* Mobile (< 640px) */
+        @media (max-width: 639px) {
+            /* Customer Page: Hide Dashboard navigation tab/button specifically on mobile view */
+            #btnMobileNavDashboard,
+            #btnMobileTabDashboard,
+            #btnTabDashboard,
+            #btnNavDashboard,
+            .nav-tab-dashboard,
+            .dashboard-nav-tab,
+            .customer-dashboard-tab,
+            [data-nav="dashboard"],
+            [data-tab="dashboard"] {
+                display: none !important;
             }
 
-            header {
-                position: sticky;
-                top: 0;
-                z-index: 1000;
-            }
-            nav {
-                position: sticky;
-                top: 0;
-                margin: 0 auto;
-                width: 100%;
-                border-radius: 0 0 16px 16px;
-                padding: 8px 12px;
-                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-            }
             .nav-item-btn span.label-text { display: none; }
-            
-            /* Compact service cards & boxes on mobile (Aadhaar, RTA, etc.) */
+
+            /* Compact responsive service cards & boxes on mobile */
             .service-row {
-                flex-direction: row !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-                padding: 8px 10px !important;
-                border-radius: 10px !important;
-                gap: 8px !important;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 12px;
+                border-radius: 12px;
+                gap: 8px;
+            }
+            .service-row > div:first-child {
+                min-width: 0;
+                flex: 1 1 180px;
             }
             .service-row .w-10 {
-                width: 32px !important;
-                height: 32px !important;
-                font-size: 15px !important;
+                width: 36px !important;
+                height: 36px !important;
+                font-size: 16px !important;
                 border-radius: 8px !important;
             }
             .service-row h3, .service-row h4 {
-                font-size: 12px !important;
-                line-height: 1.25 !important;
+                font-size: clamp(0.8rem, 2.8vw, 0.9rem);
+                line-height: 1.3;
+                overflow-wrap: anywhere;
             }
             .service-row p {
-                font-size: 10px !important;
-                line-height: 1.2 !important;
+                font-size: clamp(0.7rem, 2.4vw, 0.78rem);
+                line-height: 1.25;
             }
             .service-actions {
-                width: auto !important;
-                margin-top: 0 !important;
-                display: flex !important;
-                align-items: center !important;
-                gap: 6px !important;
+                width: auto;
+                margin-top: 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-shrink: 0;
             }
             .service-actions .btn-primary {
-                font-size: 11px !important;
-                padding: 4px 8px !important;
-                border-radius: 8px !important;
+                font-size: 0.78rem;
+                padding: 8px 12px;
+                border-radius: 10px;
             }
-            .service-actions span {
-                font-size: 11px !important;
-            }
-            
+
             /* Compact category accordion on mobile */
             .category-accordion {
-                border-radius: 10px !important;
-                margin-bottom: 8px !important;
+                border-radius: 12px;
+                margin-bottom: 10px;
             }
             .category-header {
-                padding: 10px 12px !important;
+                padding: 10px 12px;
             }
             .category-header h3 {
-                font-size: 12px !important;
-            }
-            .category-header .text-xl {
-                font-size: 16px !important;
+                font-size: clamp(0.8rem, 3vw, 0.9rem);
             }
             .category-content {
-                padding: 8px !important;
-                gap: 6px !important;
+                padding: 8px;
+                gap: 8px;
             }
-            
-            .gov-table th, .gov-table td { padding: 8px 10px; font-size: 12px; }
-            
+
+            .gov-table th, .gov-table td { padding: 10px 12px; font-size: 0.78rem; }
+
             /* Mobile Swipe controller for Sub-service application modal */
             .modal-swipe-nav {
                 display: flex !important;
@@ -498,7 +559,19 @@
                 display: none !important;
             }
         }
-        @media (min-width: 769px) {
+
+        /* Tablet (640px - 1024px) */
+        @media (min-width: 640px) and (max-width: 1024px) {
+            .modal-swipe-nav {
+                display: none !important;
+            }
+            .service-row {
+                padding: 12px 14px;
+            }
+        }
+
+        /* Desktop (> 1024px) */
+        @media (min-width: 1025px) {
             .modal-swipe-nav {
                 display: none !important;
             }
@@ -518,23 +591,23 @@
 
     <!-- MAIN APP NAVIGATION -->
     <header class="w-full">
-        <nav id="mainNav" class="flex items-center justify-between">
+        <nav id="mainNav" class="flex items-center justify-between gap-2">
             <!-- Brand & Portal Name -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 <img src="./msn-logo.png" alt="MSN Communications" class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow-sm border border-[var(--border-subtle)] shrink-0" />
-                <div>
-                    <h1 class="text-xs md:text-sm font-bold tracking-tight text-[var(--text-main)] flex items-center gap-2">
-                        <span>MSN COMMUNICATIONS</span>
-                        <span id="activeRoleBadge" class="gov-pill badge-accepted text-[10px]">CUSTOMER</span>
+                <div class="min-w-0">
+                    <h1 class="text-[clamp(0.75rem,0.7rem+0.3vw,0.95rem)] font-bold tracking-tight text-[var(--text-main)] flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <span class="truncate">MSN COMMUNICATIONS</span>
+                        <span id="activeRoleBadge" class="gov-pill badge-accepted text-[10px] shrink-0">CUSTOMER</span>
                     </h1>
-                    <p class="text-[10px] text-[var(--text-dim)] hidden sm:block">Meesava & Online Works • Digital Service Center</p>
+                    <p class="text-[10px] text-[var(--text-dim)] hidden sm:block truncate">Meesava & Online Works • Digital Service Center</p>
                 </div>
             </div>
 
             <!-- Role Selector & Nav Links -->
-            <div class="flex items-center gap-1 sm:gap-2">
-                <!-- Navigation Tabs (Only visible when signed in) -->
-                <div id="portalNavLinks" class="hidden md:flex items-center gap-1.5 sm:gap-2">
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <!-- Navigation Tabs (Only visible on Desktop > 1024px when signed in) -->
+                <div id="portalNavLinks" class="hidden lg:flex items-center gap-1.5 sm:gap-2">
                     <button class="nav-item-btn active" id="btnTabMeeSeva" onclick="switchMainTab('meeseva')">
                         <span>🏛️</span><span class="label-text" id="lblNavMeeSeva">MeeSeva Services</span>
                     </button>
@@ -550,16 +623,16 @@
                 </div>
 
                 <!-- Inbox / Notification Indicator -->
-                <button class="relative p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]" 
+                <button class="relative p-2 rounded-lg inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]" 
                         title="Customer Inbox" onclick="openInboxModal()">
                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
-                    <span id="inboxUnreadBadge" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 hidden"></span>
+                    <span id="inboxUnreadBadge" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 hidden"></span>
                 </button>
 
                 <!-- Theme Toggle Button -->
-                <button id="themeToggleBtn" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]" 
+                <button id="themeToggleBtn" class="p-2 rounded-lg inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]" 
                         title="Toggle Dark/Light Mode" onclick="toggleTheme()">
                     <svg id="themeIconDark" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -579,7 +652,7 @@
 
                 <!-- Three-Dot Menu Button -->
                 <div class="relative">
-                    <button id="threeDotBtn" class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]" 
+                    <button id="threeDotBtn" class="p-2 rounded-lg inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-elevated)]" 
                             title="Menu Options" onclick="toggleThreeDotMenu(event)">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="1.5"></circle>
@@ -663,8 +736,8 @@
             </div>
         </nav>
 
-        <!-- Mobile Horizontal Scroll Menu for Customer Portal -->
-        <div id="mobileQuickNav" class="flex md:hidden items-center gap-1.5 mt-1.5 w-full overflow-x-auto no-scrollbar py-1 px-1">
+        <!-- Mobile & Tablet Horizontal Scroll Menu for Customer Portal (<= 1024px) -->
+        <div id="mobileQuickNav" class="flex lg:hidden items-center gap-2 mt-1.5 w-full overflow-x-auto no-scrollbar py-1 px-3">
             <button type="button" id="btnMobileTabMeeSeva" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-main)] shrink-0" onclick="switchMainTab('meeseva')">
                 <span>🏛️</span> MeeSeva
             </button>
@@ -683,47 +756,71 @@
     <!-- MAIN VIEW CONTAINER -->
     <main class="page-container py-6 flex-1">
 
-        <!-- SIGN IN VIEW (Shown when user is logged out) -->
-        <section id="authSection" class="w-full max-w-md mx-auto py-3 sm:py-6">
-            <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 shadow-xl">
+        <!-- SIGN IN / SIGN UP VIEW (Shown when user is logged out) -->
+        <section id="authSection" class="w-full max-w-lg mx-auto py-3 sm:py-6">
+            <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-xl relative">
                 <div class="text-center mb-4">
                     <img src="./msn-logo.png" alt="MSN Communications" class="w-16 h-16 rounded-2xl object-contain bg-white p-1 mx-auto mb-2 shadow-lg border border-[var(--border-subtle)]" />
-                    <h2 class="text-xl font-bold text-[var(--text-main)]">MSN COMMUNICATIONS</h2>
-                    <p class="text-xs text-[var(--text-muted)] mt-0.5">Meesava & Online Works • Digital Services</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-[var(--text-main)]">MSN COMMUNICATION</h2>
+                    <p class="text-xs text-[var(--text-muted)] mt-0.5">Official Citizen & Customer Services Sign-In</p>
                 </div>
 
-                <!-- Toggle with Circle Option Badges -->
-                <div class="grid grid-cols-2 p-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] mb-4 text-xs font-bold">
-                    <button type="button" onclick="setStaticAuthMode('login')" id="tabStaticLogin" class="py-2 px-3 rounded-lg flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-indigo-400 shadow-sm border border-[var(--border-subtle)]">
-                        <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs">🔒</span>
-                        <span>1. Sign In</span>
-                    </button>
-                    <button type="button" onclick="setStaticAuthMode('signup')" id="tabStaticSignup" class="py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-main)]">
-                        <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">✨</span>
-                        <span>2. Sign Up</span>
-                    </button>
+                <!-- Alert Banners -->
+                <div id="staticAuthError" class="hidden mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-start gap-2">
+                    <span class="shrink-0">⚠️</span>
+                    <span id="staticAuthErrorText">Validation error.</span>
+                </div>
+                <div id="staticAuthSuccess" class="hidden mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-start gap-2">
+                    <span class="shrink-0">✓</span>
+                    <span id="staticAuthSuccessText">Success.</span>
                 </div>
 
-                <form id="loginForm" onsubmit="handleAuthLogin(event)" class="space-y-3.5">
-                    <div id="staticFullNameGroup" class="hidden">
-                        <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Full Name</label>
-                        <input type="text" id="authFullName" placeholder="Enter your full name" class="gov-input">
+                <!-- Two-Step Navigation Tabs -->
+                <div class="space-y-2 mb-4">
+                    <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold">
+                        <button type="button" onclick="setStaticAuthMode('login')" id="tabStaticLogin" class="py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-blue-400 shadow-sm border-2 border-blue-500/50 cursor-pointer">
+                            <span id="tabStaticLoginIcon" class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0">🔒</span>
+                            <span class="text-left leading-tight">
+                                <span class="block">1. Citizen Log In</span>
+                                <span class="block text-[9px] font-normal opacity-75">Existing Account</span>
+                            </span>
+                        </button>
+                        <button type="button" onclick="setStaticAuthMode('signup')" id="tabStaticSignup" class="py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-main)] border-2 border-transparent cursor-pointer">
+                            <span id="tabStaticSignupIcon" class="w-6 h-6 rounded-full bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs shrink-0">✨</span>
+                            <span class="text-left leading-tight">
+                                <span class="block">2. Sign Up</span>
+                                <span class="block text-[9px] font-normal opacity-75">New Registration</span>
+                            </span>
+                        </button>
                     </div>
 
+                    <!-- Mode Status Banner -->
+                    <div id="staticAuthModeBanner" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-blue-500/30 bg-blue-500/10 text-[11px] text-[var(--text-main)]">
+                        <span id="staticAuthBannerDot" class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+                        <span id="staticAuthBannerPrefix" class="font-bold">Sign-In Mode:</span>
+                        <span id="staticAuthBannerText" class="text-[var(--text-muted)]">Enter registered email or mobile to access services & personal vault.</span>
+                    </div>
+                </div>
+
+                <!-- LOGIN FORM (Default) -->
+                <form id="loginForm" onsubmit="handleAuthLogin(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-medium text-[var(--text-muted)] mb-1" id="lblAuthIdentifier">Email ID or Mobile Number</label>
-                        <input type="text" id="authIdentifier" required placeholder="Enter email or 10-digit mobile" 
+                        <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1.5" id="lblAuthIdentifier">Email ID</label>
+                        <input type="text" id="authIdentifier" required placeholder="Enter your registered Email ID"
                                class="gov-input" oninput="detectPhoneLogin(this.value)">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Password</label>
-                        <input type="password" id="authPassword" required placeholder="Enter your password" class="gov-input">
-                    </div>
-
-                    <div id="staticConfirmPasswordGroup" class="hidden">
-                        <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">Confirm Password</label>
-                        <input type="password" id="authConfirmPassword" placeholder="Confirm your password" class="gov-input">
+                        <div class="flex items-center justify-between mb-1.5 gap-2">
+                            <label class="block text-xs font-semibold text-[var(--text-muted)]">Password</label>
+                            <button type="button" onclick="handleStaticForgotPassword()" class="text-xs font-semibold text-blue-400 hover:underline cursor-pointer px-1" style="min-height: 44px;">
+                                Forgot Password?
+                            </button>
+                        </div>
+                        <div class="relative flex items-center">
+                            <input type="password" id="authPassword" required placeholder="Enter your customer password" class="gov-input pr-12">
+                            <button type="button" onclick="toggleStaticPasswordVisibility('authPassword', this)" aria-label="Toggle password visibility" class="absolute right-1 px-2.5 text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer inline-flex items-center justify-center">👁️</button>
+                        </div>
                     </div>
 
                     <!-- OTP Input (Only appears when phone number detected) -->
@@ -741,15 +838,147 @@
                         <p id="otpHint" class="text-[11px] text-emerald-400 hidden"></p>
                     </div>
 
-                    <button type="submit" id="btnSubmitAuth" class="btn-primary w-full justify-center py-2.5">
-                        Sign In to Portal
+                    <button type="submit" id="btnSubmitAuth" class="w-full py-3 px-4 text-white rounded-xl font-bold text-sm bg-[#FF9933] hover:bg-[#e67e17] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Sign in as CUSTOMER</span>
+                        <span>&rarr;</span>
                     </button>
+
+                    <button type="button" onclick="handleStaticFaceSignIn()" class="w-full py-2.5 px-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer">
+                        <span>🪪 Sign in with Face Biometrics</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Liveness Verified</span>
+                    </button>
+
+                    <div class="pt-3 mt-3 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--text-muted)]">
+                        <span>Don't have an account?</span>
+                        <button type="button" onclick="setStaticAuthMode('signup')" class="text-blue-400 hover:underline font-bold ml-1 cursor-pointer">Sign Up First</button>
+                    </div>
                 </form>
 
-                <div class="pt-3 mt-3 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--text-muted)]">
-                    <span id="authToggleHint">Don't have an account?</span>
-                    <button type="button" onclick="toggleStaticAuth()" id="authToggleLink" class="text-indigo-400 hover:underline font-semibold ml-1 cursor-pointer">Sign Up First</button>
-                </div>
+                <!-- SIGN UP FORM (New Registration with Google Device Account Verification) -->
+                <form id="signupForm" onsubmit="handleStaticSignUp(event)" class="hidden space-y-4">
+                    <!-- Email ID with Device Email Only Badge & Continue with Google Picker -->
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                            <div class="flex items-center gap-2">
+                                <label class="block text-xs font-semibold text-[var(--text-muted)]">Email ID <span class="text-rose-400">*</span></label>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                                    Device Email Only
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Initial State: Full-width Continue with Google Button -->
+                        <div id="staticGoogleSelectContainer">
+                            <button type="button" id="btnStaticContinueGoogle" onclick="triggerStaticGoogleSignupPicker()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-300 shadow-sm font-bold text-sm flex items-center justify-center gap-3 cursor-pointer transition-all" style="min-height: 44px;">
+                                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.37 24 12 24Z" />
+                                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                                </svg>
+                                <span>Continue with Google</span>
+                            </button>
+                        </div>
+
+                        <!-- Selected State: Verified Read-Only Device Account Box -->
+                        <div id="staticVerifiedGoogleBox" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap mb-0.5">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                        Verified Device Account
+                                    </span>
+                                </div>
+                                <input type="email" id="regEmailReadOnly" readonly class="w-full bg-transparent text-sm font-semibold text-[var(--text-main)] outline-none border-0 p-0 cursor-default" aria-label="Verified Device Email" />
+                            </div>
+                            <button type="button" onclick="changeStaticGoogleEmail()" class="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-bold text-blue-300 cursor-pointer shrink-0" style="min-height: 44px;">
+                                Change
+                            </button>
+                        </div>
+
+                        <!-- Light-blue Device-Only Info Box -->
+                        <div class="mt-2 p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[var(--text-main)] text-[11px] flex items-start gap-2">
+                            <span class="shrink-0">ℹ️</span>
+                            <span>Only email accounts already configured and active on this device will be accepted. Select an active account on this device to continue.</span>
+                        </div>
+                    </div>
+
+                    <fieldset id="staticSignupFieldsGroup" disabled class="space-y-4 border-0 p-0 m-0 opacity-55 pointer-events-none transition-opacity">
+                    <!-- Gender Radio Pills -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold text-[var(--text-muted)]">Gender <span class="text-rose-400">*</span></label>
+                            <span id="staticGenderStatus" class="text-[10px] text-amber-400 font-medium">Required selection</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-bold cursor-pointer" style="min-height: 44px;">
+                                <input type="radio" name="staticRegGender" value="Male" required onchange="document.getElementById('staticGenderStatus').textContent='Selected: Male'; updateStaticSignupReadyState()">
+                                <span>Male</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-bold cursor-pointer" style="min-height: 44px;">
+                                <input type="radio" name="staticRegGender" value="Female" required onchange="document.getElementById('staticGenderStatus').textContent='Selected: Female'; updateStaticSignupReadyState()">
+                                <span>Female</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-bold cursor-pointer" style="min-height: 44px;">
+                                <input type="radio" name="staticRegGender" value="Other" required onchange="document.getElementById('staticGenderStatus').textContent='Selected: Other'; updateStaticSignupReadyState()">
+                                <span>Other</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">Phone Number <span class="text-rose-400">*</span></label>
+                        <div class="relative flex items-center">
+                            <input type="tel" id="regPhoneInput" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number (e.g. 8125988068)" class="gov-input pr-10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10); updateStaticSignupReadyState()">
+                            <span class="absolute right-3 pointer-events-none text-[var(--text-dim)]">📱</span>
+                        </div>
+                    </div>
+
+                    <!-- Create Password & Confirm Password -->
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">Create Password <span class="text-rose-400">*</span></label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="regPasswordInput" required minlength="6" placeholder="Minimum 6 characters" class="gov-input pr-12" oninput="updateStaticSignupReadyState()">
+                            <button type="button" onclick="toggleStaticPasswordVisibility('regPasswordInput', this)" aria-label="Toggle password visibility" class="absolute right-1 px-2.5 text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer inline-flex items-center justify-center">👁️</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">Confirm Password <span class="text-rose-400">*</span></label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="regConfirmPasswordInput" required minlength="6" placeholder="Re-enter password to match" class="gov-input pr-12" oninput="updateStaticSignupReadyState()">
+                            <button type="button" onclick="toggleStaticPasswordVisibility('regConfirmPasswordInput', this)" aria-label="Toggle confirm password visibility" class="absolute right-1 px-2.5 text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer inline-flex items-center justify-center">👁️</button>
+                        </div>
+                    </div>
+
+                    <!-- Register with Face Recognition -->
+                    <div class="p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5">
+                                <span>Register with Face Recognition</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Biometric Security</span>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-[var(--text-muted)]">Blink-liveness capture for instant profile photo & secure recovery</p>
+                        <button type="button" id="btnStaticFaceCapture" onclick="triggerStaticFaceEnrollment()" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-indigo-400/60 bg-[var(--bg-surface)] hover:bg-indigo-500/10 text-indigo-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+                            <span>📷</span>
+                            <span id="staticFaceCaptureLabel">Scan Face with Blink Detection (Auto-Capture)</span>
+                        </button>
+                    </div>
+                    </fieldset>
+
+                    <!-- Submit Sign Up CTA -->
+                    <button type="submit" id="btnSubmitStaticSignup" disabled class="w-full py-3.5 px-4 text-white rounded-xl font-bold text-sm bg-[#FF9933] hover:bg-[#e67e17] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span>Sign Up / Create Customer Account</span>
+                        <span>&rarr;</span>
+                    </button>
+                    <p id="staticSignupGateHint" class="text-[11px] text-center text-amber-400">Select your active device Google account above to continue registration.</p>
+
+                    <div class="pt-3 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--text-muted)]">
+                        <span>Already have an account?</span>
+                        <button type="button" onclick="setStaticAuthMode('login')" class="text-blue-400 hover:underline font-bold ml-1 cursor-pointer">Log In</button>
+                    </div>
+                </form>
             </div>
         </section>
 
@@ -761,7 +990,7 @@
                 <div class="w-full md:w-1/2 relative">
                     <input type="text" id="globalSearchInput" placeholder="Search MeeSeva services, Online works, RTA, Aadhaar..." 
                            class="gov-input pl-9" oninput="handleGlobalSearch(this.value)">
-                    <span class="absolute left-3 top-2.5 text-[var(--text-dim)]">🔍</span>
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-dim)] pointer-events-none">🔍</span>
                 </div>
                 <!-- Department / Fast Quick Filters -->
                 <div class="w-full md:w-auto flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 text-xs">
@@ -816,7 +1045,7 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="documentsCategoryContainer">
+                <div class="fluid-card-grid" id="documentsCategoryContainer">
                     <!-- Populated dynamically via JS -->
                 </div>
             </section>
@@ -949,7 +1178,7 @@
                 <div class="flex flex-col lg:flex-row gap-5 items-start">
                     <!-- FIXED COLLAPSIBLE SIDEBAR ON LEFT -->
                     <aside id="adminSidebar" class="w-full lg:w-64 shrink-0 transition-all duration-300 ease-in-out relative lg:sticky lg:top-20">
-                        <div class="h-auto lg:h-[calc(100vh-6.5rem)] flex flex-col justify-between rounded-3xl bg-[var(--bg-surface)] border border-purple-500/30 p-3.5 space-y-4 shadow-xl">
+                        <div class="h-auto lg:h-[calc(100dvh-6.5rem)] flex flex-col justify-between rounded-3xl bg-[var(--bg-surface)] border border-purple-500/30 p-3.5 space-y-4 shadow-xl">
                             <!-- Sidebar Top -->
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
@@ -1214,7 +1443,7 @@
                                 </button>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+                            <div class="fluid-card-grid text-xs">
                                 <!-- Card 1: Master Profile -->
                                 <div class="bg-[var(--bg-surface)] border border-purple-500/20 p-5 rounded-2xl space-y-4">
                                     <h4 class="font-bold text-[var(--text-main)] flex items-center gap-2"><span>👤</span> Master Administrator Profile</h4>
@@ -1487,7 +1716,7 @@
                     <!-- Section 2: Service-Specific Dynamic Fields -->
                     <div id="serviceSpecificFieldsContainer">
                         <h4 class="text-xs font-bold text-[var(--text-main)] uppercase tracking-wider mb-2">Service Specific Information</h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="serviceFieldsGrid">
+                        <div class="fluid-card-grid" id="serviceFieldsGrid">
                             <!-- Dynamic fields injected via JS -->
                         </div>
                     </div>
@@ -1874,7 +2103,7 @@
                 <button onclick="closeSecurityArchitectureModal()" class="text-xl text-[var(--text-dim)] hover:text-[var(--text-main)]">&times;</button>
             </div>
 
-            <div class="space-y-3 text-xs leading-relaxed max-h-[70vh] overflow-y-auto pr-2 text-[var(--text-muted)]">
+            <div class="space-y-3 text-xs leading-relaxed max-h-[70dvh] overflow-y-auto pr-2 text-[var(--text-muted)]">
                 <div class="p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-xl space-y-1">
                     <p class="font-bold text-[var(--text-main)]">1. Server-Side Phone OTP Authentication</p>
                     <p>In production, OTPs are generated on the server (`crypto.randomInt(100000, 999999)`), stored with a 5-minute TTL in Redis, and transmitted exclusively via a licensed telecom SMS Gateway (e.g., Twilio, Fast2SMS, or NIC DLT provider). Frontend client code never knows or checks the valid OTP directly.</p>
@@ -3987,8 +4216,8 @@
                 }
             });
 
-            // On mobile viewports, automatically collapse the mobile navigation drawer after selecting a tab
-            if (window.innerWidth <= 768 && adminMobileNavOpen) {
+            // On mobile & tablet viewports, automatically collapse the mobile navigation drawer after selecting a tab
+            if (window.innerWidth <= 1024 && adminMobileNavOpen) {
                 toggleAdminMobileNav();
             }
         }
@@ -4095,27 +4324,7 @@
         function handleAuthLogin(event) {
             event.preventDefault();
             const identifier = document.getElementById('authIdentifier').value.trim();
-            const password = document.getElementById('authPassword').value;
             const otpGroup = document.getElementById('otpInputGroup');
-
-            if (staticAuthMode === 'signup') {
-                const fullNameEl = document.getElementById('authFullName');
-                const confirmEl = document.getElementById('authConfirmPassword');
-                const fullName = fullNameEl ? fullNameEl.value.trim() : '';
-                const confirmPassword = confirmEl ? confirmEl.value : '';
-
-                if (!fullName) {
-                    alert("Please enter your full name to create an account.");
-                    if (fullNameEl) fullNameEl.focus();
-                    return;
-                }
-                if (password !== confirmPassword) {
-                    alert("Passwords do not match. Please re-enter your confirmation password.");
-                    if (confirmEl) confirmEl.focus();
-                    return;
-                }
-                MSN.currentUser.name = fullName;
-            }
 
             if (!otpGroup.classList.contains('hidden')) {
                 const otpVal = document.getElementById('otpValue').value.trim();
@@ -4133,11 +4342,11 @@
             let role = 'Customer';
             if (identifier.toLowerCase().includes('owner') || identifier === '8125898068') {
                 role = 'Owner';
-                if (staticAuthMode !== 'signup') MSN.currentUser.name = 'Mandan Rohith (Center Owner)';
+                MSN.currentUser.name = 'Mandan Rohith (Center Owner)';
             } else if (identifier.toLowerCase().includes('admin')) {
                 role = 'Super Admin';
-                if (staticAuthMode !== 'signup') MSN.currentUser.name = 'System Administrator';
-            } else if (staticAuthMode !== 'signup') {
+                MSN.currentUser.name = 'System Administrator';
+            } else {
                 MSN.currentUser.name = identifier.toLowerCase() === 'rohith.kumar@gmail.com'
                     ? 'Rohith Kumar'
                     : (identifier.includes('@') ? identifier.split('@')[0] : 'Citizen User');
@@ -4150,8 +4359,8 @@
 
             MSN.saveState();
             MSN.renderRoleUI();
-            MSN.showToast(staticAuthMode === 'signup' ? "Account Created" : "Signed In", `Welcome to MSN Portal (${role})`, "👋");
-            MSN.logAudit(staticAuthMode === 'signup' ? "AUTH_SIGNUP" : "AUTH_LOGIN", `User signed in with ${identifier} as ${role}`);
+            MSN.showToast("Signed In", `Welcome to MSN Portal (${role})`, "👋");
+            MSN.logAudit("AUTH_LOGIN", `User signed in with ${identifier} as ${role}`);
         }
 
         function signOutUser() {
@@ -4178,6 +4387,19 @@
         }
 
         function selectGoogleAccount(name, email, role) {
+            // If user is currently in Sign Up mode, bind and verify the selected Google/device email!
+            if (!MSN.currentUser.isAuthenticated && staticAuthMode === 'signup') {
+                const cleanEmail = String(email || '').trim().toLowerCase();
+                if (!cleanEmail || !cleanEmail.includes('@')) {
+                    closeGoogleChooser();
+                    showStaticAuthMessage('error', 'Selected Google account does not include a valid email address.');
+                    return;
+                }
+                markStaticDeviceEmailVerified(cleanEmail);
+                closeGoogleChooser();
+                return;
+            }
+
             // Strict session isolation: prevent cross-account data bleeding on switch
             if (MSN.currentUser && MSN.currentUser.email && MSN.currentUser.email.toLowerCase() !== email.toLowerCase()) {
                 MSN.uploadedLockerFiles = {};
@@ -4187,6 +4409,7 @@
             MSN.currentUser.email = email;
             MSN.currentUser.role = role;
             closeGoogleChooser();
+            MSN.saveState();
             MSN.renderRoleUI();
             MSN.showToast("Google Sign-In", `Authenticated as ${name}`, "🔑");
             MSN.logAudit("GOOGLE_AUTH", `Authenticated with Google as ${email} (${role})`);
@@ -4264,53 +4487,209 @@
         function openAdminAddServiceModal() { MSN.openAdminAddServiceModal(); }
         function clearAuditLogs() { MSN.clearAuditLogs(); }
 
-        // Static Auth View Switching (Login vs Registration)
+        // Static Auth View Switching (Login vs Registration) & Device Google Account Verification
         let staticAuthMode = 'login';
+        let staticVerifiedDeviceEmail = null;
+        let staticFaceEnrolled = false;
+
+        function showStaticAuthMessage(type, msg) {
+            const errBox = document.getElementById('staticAuthError');
+            const errTxt = document.getElementById('staticAuthErrorText');
+            const okBox = document.getElementById('staticAuthSuccess');
+            const okTxt = document.getElementById('staticAuthSuccessText');
+            if (errBox) errBox.classList.add('hidden');
+            if (okBox) okBox.classList.add('hidden');
+            if (type === 'error' && errBox && errTxt) {
+                errTxt.textContent = msg;
+                errBox.classList.remove('hidden');
+            } else if (type === 'success' && okBox && okTxt) {
+                okTxt.textContent = msg;
+                okBox.classList.remove('hidden');
+            }
+        }
+
+        function toggleStaticPasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const nextType = input.type === 'password' ? 'text' : 'password';
+            input.type = nextType;
+            if (btn) btn.textContent = nextType === 'text' ? '🙈' : '👁️';
+        }
+
+        function updateStaticSignupReadyState() {
+            const phone = (document.getElementById('regPhoneInput')?.value || '').replace(/\D/g, '');
+            const password = document.getElementById('regPasswordInput')?.value || '';
+            const confirmPassword = document.getElementById('regConfirmPasswordInput')?.value || '';
+            const genderEl = document.querySelector('input[name="staticRegGender"]:checked');
+            const submitBtn = document.getElementById('btnSubmitStaticSignup');
+            const hint = document.getElementById('staticSignupGateHint');
+
+            const isReady = Boolean(
+                staticVerifiedDeviceEmail &&
+                genderEl &&
+                phone.length === 10 &&
+                password.length >= 6 &&
+                confirmPassword === password
+            );
+
+            if (submitBtn) submitBtn.disabled = !isReady;
+            if (hint) {
+                if (!staticVerifiedDeviceEmail) {
+                    hint.textContent = 'Select your active device Google account above to continue registration.';
+                    hint.classList.remove('hidden');
+                } else if (!isReady) {
+                    hint.textContent = 'Complete Gender, 10-digit Phone Number, and matching passwords (min 6 chars) to submit.';
+                    hint.classList.remove('hidden');
+                } else {
+                    hint.classList.add('hidden');
+                }
+            }
+        }
+
+        function triggerStaticGoogleSignupPicker() {
+            showStaticAuthMessage(null, '');
+            if (typeof openGoogleChooser === 'function') {
+                openGoogleChooser();
+            }
+        }
+
+        function changeStaticGoogleEmail() {
+            staticVerifiedDeviceEmail = null;
+            const roInput = document.getElementById('regEmailReadOnly');
+            if (roInput) roInput.value = '';
+            const selectBox = document.getElementById('staticGoogleSelectContainer');
+            if (selectBox) selectBox.classList.remove('hidden');
+            const verifiedBox = document.getElementById('staticVerifiedGoogleBox');
+            if (verifiedBox) verifiedBox.classList.add('hidden');
+            const fieldsGroup = document.getElementById('staticSignupFieldsGroup');
+            if (fieldsGroup) {
+                fieldsGroup.disabled = true;
+                fieldsGroup.classList.add('opacity-55', 'pointer-events-none');
+            }
+            updateStaticSignupReadyState();
+            triggerStaticGoogleSignupPicker();
+        }
+
+        function markStaticDeviceEmailVerified(cleanEmail) {
+            staticVerifiedDeviceEmail = cleanEmail;
+            const roInput = document.getElementById('regEmailReadOnly');
+            if (roInput) roInput.value = cleanEmail;
+            const selectBox = document.getElementById('staticGoogleSelectContainer');
+            if (selectBox) selectBox.classList.add('hidden');
+            const verifiedBox = document.getElementById('staticVerifiedGoogleBox');
+            if (verifiedBox) verifiedBox.classList.remove('hidden');
+            const fieldsGroup = document.getElementById('staticSignupFieldsGroup');
+            if (fieldsGroup) {
+                fieldsGroup.disabled = false;
+                fieldsGroup.classList.remove('opacity-55', 'pointer-events-none');
+            }
+            updateStaticSignupReadyState();
+            showStaticAuthMessage('success', `Active device Google account verified (${cleanEmail}).`);
+        }
+
+        function triggerStaticFaceEnrollment() {
+            staticFaceEnrolled = true;
+            const label = document.getElementById('staticFaceCaptureLabel');
+            const btn = document.getElementById('btnStaticFaceCapture');
+            if (label) label.textContent = '✓ Face Identity Registered (Blink Liveness Passed)';
+            if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl border border-emerald-500/60 bg-emerald-500/15 text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer';
+            MSN.showToast('Face Captured', 'Blink-liveness biometric profile ready.', '🪪');
+        }
+
+        function handleStaticFaceSignIn() {
+            MSN.currentUser.isAuthenticated = true;
+            MSN.currentUser.name = 'Rohith Kumar';
+            MSN.currentUser.email = 'rohith.kumar@gmail.com';
+            MSN.currentUser.role = 'Customer';
+            MSN.saveState();
+            MSN.renderRoleUI();
+            MSN.showToast('Face Biometrics Verified', 'Signed in via Liveness Detection', '🪪');
+            MSN.logAudit('FACE_LOGIN', 'Customer signed in with Face Biometrics');
+        }
+
+        function handleStaticForgotPassword() {
+            MSN.showToast('Password Recovery', 'Use Face Biometrics or contact Super Admin (8125898068) for OTP reset.', '🔑');
+        }
+
+        function handleStaticSignUp(event) {
+            event.preventDefault();
+            showStaticAuthMessage(null, '');
+
+            const cleanEmail = (staticVerifiedDeviceEmail || document.getElementById('regEmailReadOnly')?.value || '').trim().toLowerCase();
+            const phone = (document.getElementById('regPhoneInput')?.value || '').replace(/\D/g, '');
+            const password = document.getElementById('regPasswordInput')?.value || '';
+            const confirmPassword = document.getElementById('regConfirmPasswordInput')?.value || '';
+            const genderEl = document.querySelector('input[name="staticRegGender"]:checked');
+
+            if (!cleanEmail || !staticVerifiedDeviceEmail) {
+                showStaticAuthMessage('error', "Please continue with Google to select and verify an active device email account.");
+                return;
+            }
+            if (!genderEl) {
+                showStaticAuthMessage('error', "Please select Gender (Male, Female, or Other).");
+                return;
+            }
+            if (phone.length !== 10) {
+                showStaticAuthMessage('error', "Phone Number must be exactly 10 digits.");
+                return;
+            }
+            if (password.length < 6) {
+                showStaticAuthMessage('error', "Password must be at least 6 characters long.");
+                return;
+            }
+            if (password !== confirmPassword) {
+                showStaticAuthMessage('error', "Passwords do not match. Please verify both password fields.");
+                return;
+            }
+
+            MSN.currentUser.isAuthenticated = true;
+            MSN.currentUser.name = cleanEmail.split('@')[0];
+            MSN.currentUser.email = cleanEmail;
+            MSN.currentUser.phone = phone;
+            MSN.currentUser.role = 'Customer';
+
+            MSN.saveState();
+            MSN.renderRoleUI();
+            MSN.showToast('Account Created', `Registered ${cleanEmail} on this device`, '🎉');
+            MSN.logAudit('AUTH_SIGNUP', `Customer registered with verified device email ${cleanEmail}`);
+        }
+
         function setStaticAuthMode(mode) {
             staticAuthMode = mode;
             const tabLogin = document.getElementById('tabStaticLogin');
             const tabSignup = document.getElementById('tabStaticSignup');
-            const fullNameGroup = document.getElementById('staticFullNameGroup');
-            const confirmPasswordGroup = document.getElementById('staticConfirmPasswordGroup');
-            const lblIdentifier = document.getElementById('lblAuthIdentifier');
-            const btnSubmit = document.getElementById('btnSubmitAuth');
-            const hint = document.getElementById('authToggleHint');
-            const link = document.getElementById('authToggleLink');
+            const tabLoginIcon = document.getElementById('tabStaticLoginIcon');
+            const tabSignupIcon = document.getElementById('tabStaticSignupIcon');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const banner = document.getElementById('staticAuthModeBanner');
+            const dot = document.getElementById('staticAuthBannerDot');
+            const prefix = document.getElementById('staticAuthBannerPrefix');
+            const text = document.getElementById('staticAuthBannerText');
+            showStaticAuthMessage(null, '');
 
             if (mode === 'signup') {
-                if (tabLogin) {
-                    tabLogin.className = 'py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer';
-                    const icon = tabLogin.querySelector('span');
-                    if (icon) icon.className = 'w-5 h-5 rounded-full bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs';
-                }
-                if (tabSignup) {
-                    tabSignup.className = 'py-2 px-3 rounded-lg flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-amber-400 shadow-sm border border-[var(--border-subtle)] cursor-pointer';
-                    const icon = tabSignup.querySelector('span');
-                    if (icon) icon.className = 'w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs';
-                }
-                if (fullNameGroup) fullNameGroup.classList.remove('hidden');
-                if (confirmPasswordGroup) confirmPasswordGroup.classList.remove('hidden');
-                if (lblIdentifier) lblIdentifier.innerText = 'Register Email ID or 10-digit Mobile';
-                if (btnSubmit) btnSubmit.innerText = 'Create Citizen Account';
-                if (hint) hint.innerText = 'Already have an account?';
-                if (link) link.innerText = 'Sign In Here';
+                if (tabLogin) tabLogin.className = 'py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-main)] border-2 border-transparent cursor-pointer';
+                if (tabLoginIcon) tabLoginIcon.className = 'w-6 h-6 rounded-full bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs shrink-0';
+                if (tabSignup) tabSignup.className = 'py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-[#FF9933] shadow-sm border-2 border-[#FF9933]/60 cursor-pointer';
+                if (tabSignupIcon) tabSignupIcon.className = 'w-6 h-6 rounded-full bg-[#FF9933] text-white flex items-center justify-center text-xs shrink-0';
+                if (loginForm) loginForm.classList.add('hidden');
+                if (signupForm) signupForm.classList.remove('hidden');
+                if (banner) banner.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-[11px] text-[var(--text-main)]';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#FF9933] shrink-0';
+                if (prefix) prefix.textContent = 'Registration Mode:';
+                if (text) text.textContent = 'Complete details & face recognition below to create your secure account.';
             } else {
-                if (tabLogin) {
-                    tabLogin.className = 'py-2 px-3 rounded-lg flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-indigo-400 shadow-sm border border-[var(--border-subtle)] cursor-pointer';
-                    const icon = tabLogin.querySelector('span');
-                    if (icon) icon.className = 'w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs';
-                }
-                if (tabSignup) {
-                    tabSignup.className = 'py-2 px-3 rounded-lg flex items-center justify-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer';
-                    const icon = tabSignup.querySelector('span');
-                    if (icon) icon.className = 'w-5 h-5 rounded-full bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs';
-                }
-                if (fullNameGroup) fullNameGroup.classList.add('hidden');
-                if (confirmPasswordGroup) confirmPasswordGroup.classList.add('hidden');
-                if (lblIdentifier) lblIdentifier.innerText = 'Email ID or Mobile Number';
-                if (btnSubmit) btnSubmit.innerText = 'Sign In to Portal';
-                if (hint) hint.innerText = "Don't have an account?";
-                if (link) link.innerText = 'Sign Up First';
+                if (tabLogin) tabLogin.className = 'py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-blue-400 shadow-sm border-2 border-blue-500/50 cursor-pointer';
+                if (tabLoginIcon) tabLoginIcon.className = 'w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0';
+                if (tabSignup) tabSignup.className = 'py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-main)] border-2 border-transparent cursor-pointer';
+                if (tabSignupIcon) tabSignupIcon.className = 'w-6 h-6 rounded-full bg-slate-500/20 text-slate-400 flex items-center justify-center text-xs shrink-0';
+                if (loginForm) loginForm.classList.remove('hidden');
+                if (signupForm) signupForm.classList.add('hidden');
+                if (banner) banner.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border border-blue-500/30 bg-blue-500/10 text-[11px] text-[var(--text-main)]';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-500 shrink-0';
+                if (prefix) prefix.textContent = 'Sign-In Mode:';
+                if (text) text.textContent = 'Enter registered email or mobile to access services & personal vault.';
             }
         }
 

@@ -93,7 +93,7 @@ function PortalApp() {
   // 1. Initial Session Verification State (prevents flash of unauthenticated UI while verifying cookies)
   if (isAuthChecking) {
     return (
-      <div className={`min-h-screen relative flex items-center justify-center transition-colors duration-200 ${theme === "light" ? "light bg-slate-50 text-slate-900" : "dark bg-[#08090f] text-slate-100"}`}>
+      <div className={`min-h-dvh relative flex items-center justify-center transition-colors duration-200 ${theme === "light" ? "light bg-slate-50 text-slate-900" : "dark bg-[#08090f] text-slate-100"}`}>
         <StarlightBackground />
         <div className="relative z-10 flex flex-col items-center gap-4 animate-in fade-in duration-300">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#000080] via-[#000066] to-[#138808] p-0.5 shadow-xl flex items-center justify-center">
@@ -119,7 +119,7 @@ function PortalApp() {
   // 2. Route Protection: If unauthenticated, NEVER render inside dashboard or navbar
   if (!user || !isLoggedIn) {
     return (
-      <div className={`min-h-screen relative flex flex-col justify-between overflow-y-auto transition-colors duration-200 ${theme === "light" ? "light bg-slate-50 text-slate-900" : "dark bg-[#08090f] text-slate-100"}`}>
+      <div className={`min-h-dvh relative flex flex-col justify-between overflow-y-auto transition-colors duration-200 ${theme === "light" ? "light bg-slate-50 text-slate-900" : "dark bg-[#08090f] text-slate-100"}`}>
         <StarlightBackground />
 
         {/* Top Government Portal Branding Bar */}
@@ -184,7 +184,7 @@ function PortalApp() {
 
   // 3. Authenticated State: Inside Dashboard & Vault Navigation
   return (
-    <div className={`min-h-screen relative transition-colors duration-200 animate-in fade-in duration-300 ${theme === "light" ? "light bg-slate-50 text-slate-900" : "dark bg-[#08090f] text-slate-100"}`}>
+    <div className={`min-h-dvh relative transition-colors duration-200 animate-in fade-in duration-300 ${theme === "light" ? "light bg-slate-50 text-slate-900" : "dark bg-[#08090f] text-slate-100"}`}>
       <StarlightBackground />
 
       {/* Fixed Navigation Bar */}
@@ -194,7 +194,7 @@ function PortalApp() {
 
       {/* Main Content with Touch Swipe Support */}
       <main
-        className="relative z-10 pt-4 pb-16 min-h-screen touch-pan-y"
+        className="relative z-10 pt-4 pb-16 min-h-dvh touch-pan-y"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >

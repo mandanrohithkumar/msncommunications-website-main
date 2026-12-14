@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -110,6 +110,8 @@
 
 .mobile-exit-btn {
   flex: 1;
+  min-height: 44px;
+  min-width: 44px;
   height: 44px;
   border-radius: 12px;
   font-size: 14px;

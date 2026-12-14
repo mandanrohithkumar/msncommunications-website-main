@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mobile Exit Confirmation Popup Demo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,27 +19,49 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(135deg, #090e1a 0%, #0f1c30 50%, #08111e 100%);
       color: #e2e8f0;
+      max-width: 100%;
       min-height: 100vh;
+      min-height: 100svh;
+      min-height: 100dvh;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px;
+      padding: calc(1.5rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
       line-height: 1.5;
+    }
+
+    img, video, iframe, svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    button, a {
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
     }
 
     .demo-container {
       width: 100%;
-      max-width: 580px;
+      max-width: min(100%, 580px);
       background: rgba(17, 24, 39, 0.7);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 20px;
-      padding: 24px;
+      padding: clamp(1rem, 4vw, 1.5rem);
       margin-top: 20px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
@@ -190,7 +212,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -290,6 +312,8 @@
     /* Common Button Styles: Rounded-Rectangle */
     .mobile-exit-btn {
       flex: 1;
+      min-height: 44px;
+      min-width: 44px;
       height: 44px;
       border-radius: 12px;
       font-size: 14px;

@@ -12,6 +12,79 @@ export interface GoogleAuthUser {
   email: string;
   picture?: string;
   sub?: string;
+  accessToken?: string;
+}
+
+export interface DeviceAuthCapabilities {
+  hasGoogleGsi: boolean;
+  hasGoogleClientId: boolean;
+  hasCredentialApi: boolean;
+  hasPlatformWebAuthn: boolean;
+}
+
+/**
+ * Inspect browser device-bound authentication capabilities (Google GSI, Credential Management, Platform WebAuthn)
+ */
+export async function detectDeviceAuthCapabilities(clientId?: string): Promise<DeviceAuthCapabilities> {
+  if (typeof window === "undefined") {
+    return {
+      hasGoogleGsi: false,
+      hasGoogleClientId: false,
+      hasCredentialApi: false,
+      hasPlatformWebAuthn: false,
+    };
+  }
+  const win = window as unknown as {
+    google?: { accounts?: { oauth2?: unknown; id?: unknown } };
+    PublicKeyCredential?: { isUserVerifyingPlatformAuthenticatorAvailable?: () => Promise<boolean> };
+  };
+  const hasGoogleGsi = Boolean(win.google?.accounts?.oauth2 || win.google?.accounts?.id);
+  const hasGoogleClientId = Boolean(
+    clientId &&
+      !clientId.includes("your_") &&
+      !clientId.includes("undefined") &&
+      clientId.trim().length > 10
+  );
+  const hasCredentialApi = Boolean(typeof navigator !== "undefined" && navigator.credentials?.get);
+  let hasPlatformWebAuthn = false;
+  try {
+    if (win.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable) {
+      hasPlatformWebAuthn = await win.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+  } catch {
+    hasPlatformWebAuthn = false;
+  }
+  return {
+    hasGoogleGsi,
+    hasGoogleClientId,
+    hasCredentialApi,
+    hasPlatformWebAuthn,
+  };
+}
+
+/**
+ * Attempt to pull an active federated/password credential email via the browser Credential Management API
+ * (requires user-approved/stored browser credential in a secure context).
+ */
+export async function queryBrowserDeviceCredential(): Promise<GoogleAuthUser | null> {
+  if (typeof window === "undefined" || !window.isSecureContext || !navigator.credentials?.get) {
+    return null;
+  }
+  try {
+    const cred = (await navigator.credentials.get({
+      password: true,
+      mediation: "optional",
+    } as CredentialRequestOptions)) as { id?: string; name?: string } | null;
+    if (cred?.id && cred.id.includes("@")) {
+      return {
+        name: cred.name || cred.id.split("@")[0],
+        email: cred.id.toLowerCase().trim(),
+      };
+    }
+  } catch {
+    // Browser declined or no saved credential in store
+  }
+  return null;
 }
 
 /**
@@ -147,6 +220,7 @@ export function triggerGoogleAccountChooser(
                   email: data.email,
                   picture: data.picture,
                   sub: data.sub,
+                  accessToken: tokenResponse.access_token,
                 });
                 return;
               }

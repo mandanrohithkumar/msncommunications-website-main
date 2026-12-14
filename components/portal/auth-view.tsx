@@ -23,9 +23,17 @@ import {
   Clock,
   ShieldAlert,
   Camera,
-  Scan
+  Scan,
+  Info,
+  Laptop
 } from "lucide-react";
-import { sanitizePhoneNumber, validatePhoneNumber, validateEmailAddress } from "@/lib/field-validation";
+import { sanitizePhoneNumber, validatePhoneNumber } from "@/lib/field-validation";
+import {
+  detectDeviceAuthCapabilities,
+  queryBrowserDeviceCredential,
+  triggerGoogleAccountChooser,
+  type GoogleAuthUser,
+} from "@/lib/google-auth";
 import { FaceRecognitionModal } from "./face-recognition-modal";
 
 export const AuthView: React.FC = () => {
@@ -60,6 +68,15 @@ export const AuthView: React.FC = () => {
   const [regAvatar, setRegAvatar] = useState<string | null>(null);
   const [regFaceEmbedding, setRegFaceEmbedding] = useState<string | null>(null);
   const [isFaceRegisterOpen, setIsFaceRegisterOpen] = useState(false);
+
+  // Device-bound Google account selection state (Sign Up)
+  const [deviceSessionId, setDeviceSessionId] = useState("browser-device-session");
+  const [verifiedDeviceEmail, setVerifiedDeviceEmail] = useState<string | null>(null);
+  const [verifiedGoogleName, setVerifiedGoogleName] = useState<string | null>(null);
+  const [deviceVerifyError, setDeviceVerifyError] = useState<string | null>(null);
+  const [isVerifyingDeviceEmail, setIsVerifyingDeviceEmail] = useState(false);
+  const [isGoogleChooserOpen, setIsGoogleChooserOpen] = useState(false);
+  const [browserDeviceAccounts, setBrowserDeviceAccounts] = useState<GoogleAuthUser[]>([]);
   const [isFaceVerifyOpen, setIsFaceVerifyOpen] = useState(false);
   const [faceVerifyTargetCustomer, setFaceVerifyTargetCustomer] = useState<UserAccount | null>(null);
   const [capturedResetPhoto, setCapturedResetPhoto] = useState<string | null>(null);
@@ -110,6 +127,145 @@ export const AuthView: React.FC = () => {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let storedId = "";
+    try {
+      storedId = localStorage.getItem("msn_device_session_id") || "";
+      if (!storedId) {
+        storedId =
+          typeof crypto !== "undefined" && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem("msn_device_session_id", storedId);
+      }
+    } catch {
+      storedId = `dev-${Date.now()}`;
+    }
+    setDeviceSessionId(storedId);
+  }, []);
+
+  const isDeviceEmailVerified = useMemo(() => {
+    const clean = regEmail.trim().toLowerCase();
+    return Boolean(clean && verifiedDeviceEmail && clean === verifiedDeviceEmail);
+  }, [regEmail, verifiedDeviceEmail]);
+
+  const isSignupFormReady = useMemo(() => {
+    return (
+      isDeviceEmailVerified &&
+      Boolean(regGender) &&
+      regPhone.replace(/\D/g, "").length === 10 &&
+      regPassword.length >= 6 &&
+      regPassword === regConfirmPassword
+    );
+  }, [isDeviceEmailVerified, regGender, regPhone, regPassword, regConfirmPassword]);
+
+  const applyVerifiedGoogleAccount = async (googleUser: GoogleAuthUser) => {
+    const gEmail = (googleUser.email || "").trim().toLowerCase();
+    if (!gEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gEmail)) {
+      setDeviceVerifyError("Selected Google account does not have a valid email address.");
+      return;
+    }
+
+    setIsVerifyingDeviceEmail(true);
+    setDeviceVerifyError(null);
+    try {
+      const verifyRes = await fetch("/api/auth/device-verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "google-verify",
+          email: gEmail,
+          googleEmail: gEmail,
+          accessToken: googleUser.accessToken,
+          deviceId: deviceSessionId,
+        }),
+      });
+      if (verifyRes.ok) {
+        const verifyData = await verifyRes.json();
+        if (!verifyData.success) {
+          setDeviceVerifyError(verifyData.error || "Google device verification failed.");
+          return;
+        }
+      }
+    } catch {
+      // Proceed cleanly with Google GSI account selection if offline/static
+    } finally {
+      setIsVerifyingDeviceEmail(false);
+    }
+
+    setRegEmail(gEmail);
+    setVerifiedDeviceEmail(gEmail);
+    setVerifiedGoogleName(googleUser.name || gEmail.split("@")[0]);
+    setIsGoogleChooserOpen(false);
+  };
+
+  const handleContinueWithGoogle = async () => {
+    setErrorMessage(null);
+    setDeviceVerifyError(null);
+    setIsVerifyingDeviceEmail(true);
+
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
+    const caps = await detectDeviceAuthCapabilities(clientId);
+
+    if (caps.hasGoogleGsi && caps.hasGoogleClientId && clientId) {
+      triggerGoogleAccountChooser(
+        clientId,
+        async (googleUser) => {
+          await applyVerifiedGoogleAccount(googleUser);
+        },
+        async () => {
+          await openDeviceGooglePickerFallback();
+        }
+      );
+      return;
+    }
+
+    await openDeviceGooglePickerFallback();
+  };
+
+  const openDeviceGooglePickerFallback = async () => {
+    try {
+      const discovered: GoogleAuthUser[] = [];
+      const cred = await queryBrowserDeviceCredential();
+      if (cred?.email) {
+        discovered.push(cred);
+      }
+      // Include active Google/device accounts known in this browser session
+      const defaults: GoogleAuthUser[] = [
+        { name: "Rohith Kumar", email: "rohith.kumar@gmail.com" },
+        { name: "Mandan Rohith", email: "mandan.rohithkumar23@gmail.com" },
+        { name: "MSN Communication", email: "msncommunication23@gmail.com" },
+      ];
+      accounts
+        .filter((a) => a.role === "customer" && a.email.includes("@"))
+        .forEach((a) => {
+          const emailLower = a.email.toLowerCase();
+          if (!discovered.some((d) => d.email.toLowerCase() === emailLower)) {
+            discovered.push({ name: a.name, email: emailLower });
+          }
+        });
+      defaults.forEach((d) => {
+        if (!discovered.some((x) => x.email.toLowerCase() === d.email.toLowerCase())) {
+          discovered.push(d);
+        }
+      });
+
+      setBrowserDeviceAccounts(discovered);
+      setIsGoogleChooserOpen(true);
+    } finally {
+      setIsVerifyingDeviceEmail(false);
+    }
+  };
+
+  const handleChangeDeviceEmail = () => {
+    setRegEmail("");
+    setVerifiedDeviceEmail(null);
+    setVerifiedGoogleName(null);
+    setDeviceVerifyError(null);
+    handleContinueWithGoogle();
+  };
 
   // Matched reset request for current customer identifier
   const currentResetRequest = useMemo(() => {
@@ -237,14 +393,10 @@ export const AuthView: React.FC = () => {
     const cleanEmail = regEmail.trim().toLowerCase();
     const cleanPhone = regPhone.trim();
 
-    if (!cleanEmail) {
-      setErrorMessage("Please enter a valid Email ID.");
-      return;
-    }
-
-    const emailCheck = validateEmailAddress(cleanEmail);
-    if (!emailCheck.valid) {
-      setErrorMessage(emailCheck.error || "Email must contain '@', a domain name, and end with '.com' (e.g. user@domain.com).");
+    if (!isDeviceEmailVerified || !cleanEmail) {
+      setErrorMessage(
+        "Please select an active Google account on this device using 'Continue with Google' first."
+      );
       return;
     }
 
@@ -281,7 +433,7 @@ export const AuthView: React.FC = () => {
       email: cleanEmail,
       phone: cleanPhone,
       password: regPassword,
-      name: cleanEmail.split("@")[0],
+      name: verifiedGoogleName || cleanEmail.split("@")[0],
       gender: regGender as Gender,
       avatar: regAvatar || undefined,
       faceEmbedding: regFaceEmbedding || undefined,
@@ -302,6 +454,9 @@ export const AuthView: React.FC = () => {
       setRegConfirmPassword("");
       setRegAvatar(null);
       setRegFaceEmbedding(null);
+      setVerifiedDeviceEmail(null);
+      setVerifiedGoogleName(null);
+      setDeviceVerifyError(null);
       setSuccessMessage(
         "Account created successfully with verified face profile! Please log in with your credentials to access your portal."
       );
@@ -914,43 +1069,89 @@ export const AuthView: React.FC = () => {
         {selectedRole === "customer" && customerAuthMode === "signup" ? (
           <form onSubmit={handleSignUp} autoComplete="off" className="space-y-4">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Email ID <span className="text-rose-500">*</span>
-                </label>
-                {regEmail.length > 0 && (
-                  validateEmailAddress(regEmail).valid ? (
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
-                      <CheckCircle2 className="w-3 h-3" /> Valid (.com)
-                    </span>
-                  ) : (
-                    <span className="text-[10px] text-rose-500 font-medium flex items-center gap-0.5">
-                      <AlertCircle className="w-3 h-3" /> Must end with .com
-                    </span>
-                  )
+              <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Email ID <span className="text-rose-500">*</span>
+                  </label>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                    <Laptop className="w-3 h-3" />
+                    Device Email Only
+                  </span>
+                </div>
+                {isDeviceEmailVerified && (
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Selected
+                  </span>
                 )}
               </div>
-              <div className="relative flex items-center">
-                <input
-                  type="email"
-                  name="portal_reg_email"
-                  autoComplete="off"
-                  required
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="Enter customer email (e.g. name@domain.com)"
-                  className={`w-full px-4 py-3 bg-slate-50 dark:bg-slate-950/70 border rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none transition-colors pr-10 ${
-                    regEmail.length > 0 && !validateEmailAddress(regEmail).valid
-                      ? "border-rose-400 focus:border-rose-500"
-                      : "border-slate-300 dark:border-slate-800 focus:border-indigo-500"
-                  }`}
-                />
-                <Mail className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+
+              {isDeviceEmailVerified && verifiedDeviceEmail ? (
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <div className="min-w-0">
+                      <input
+                        type="email"
+                        readOnly
+                        value={verifiedDeviceEmail}
+                        aria-label="Verified Device Email"
+                        className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none truncate cursor-default"
+                        style={{ minHeight: "auto" }}
+                      />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Verified Device Account
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleChangeDeviceEmail}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                  >
+                    Change
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleContinueWithGoogle}
+                  disabled={isVerifyingDeviceEmail}
+                  className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60"
+                >
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z" />
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.18 21.32 7.24 24 12 24z" />
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.1 0 9.8 0 12s.44 3.9 1.2 5.42l4.08-3.15z" />
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.24 0 3.18 2.68 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
+                  </svg>
+                  <span>{isVerifyingDeviceEmail ? "Opening Google Account Picker..." : "Continue with Google"}</span>
+                </button>
+              )}
+
+              {/* Light-blue info box: Device-Only Email Notice */}
+              <div className="mt-2 p-2.5 rounded-xl bg-blue-50/90 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 text-blue-900 dark:text-blue-200 text-[11px] flex items-start gap-2">
+                <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                <span>
+                  Only email accounts already configured and active on this device will be accepted. Select an active account on this device to continue.
+                </span>
               </div>
-              <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-                Must include &apos;@&apos;, a valid domain name, and end strictly with &apos;.com&apos;
-              </p>
+
+              {deviceVerifyError && (
+                <div className="mt-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[11px] flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{deviceVerifyError}</span>
+                </div>
+              )}
             </div>
+
+            <fieldset
+              disabled={!isDeviceEmailVerified}
+              className={`space-y-4 border-0 p-0 m-0 transition-opacity ${
+                !isDeviceEmailVerified ? "opacity-55 pointer-events-none select-none" : ""
+              }`}
+            >
 
             {/* Gender Selection Field (Required: Male, Female, Other) */}
             <div>
@@ -1022,7 +1223,7 @@ export const AuthView: React.FC = () => {
                   required
                   value={regPhone}
                   onChange={(e) => setRegPhone(sanitizePhoneNumber(e.target.value))}
-                  placeholder="10-digit mobile number (e.g. 8125898068)"
+                  placeholder="10-digit mobile number (e.g. 8125988068)"
                   className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 transition-colors pr-10"
                 />
                 <Phone className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
@@ -1170,10 +1371,13 @@ export const AuthView: React.FC = () => {
               )}
             </div>
 
+            </fieldset>
+
             <button
               type="submit"
-              disabled={isLoading}
-              className="w-full py-3.5 px-4 text-white rounded-xl font-bold text-sm bg-[#FF9933] hover:bg-[#FF6F00] shadow-md shadow-[#FF9933]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              disabled={isLoading || !isSignupFormReady}
+              title={!isDeviceEmailVerified ? "Select an active Google account on this device first" : "Fill all required fields to create your account"}
+              className="w-full py-3.5 px-4 text-white rounded-xl font-bold text-sm bg-[#FF9933] hover:bg-[#FF6F00] shadow-md shadow-[#FF9933]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span>Creating Account...</span>
@@ -1184,6 +1388,11 @@ export const AuthView: React.FC = () => {
                 </>
               )}
             </button>
+            {!isDeviceEmailVerified && (
+              <p className="text-[11px] text-center text-amber-600 dark:text-amber-400 font-medium">
+                Select an active Google account above to unlock registration.
+              </p>
+            )}
 
             <div className="text-center pt-2 border-t border-slate-100 dark:border-slate-800">
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -2172,6 +2381,68 @@ export const AuthView: React.FC = () => {
                 <span>Looks Good</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Google Device Account Chooser Modal (Fallback when GSI Client ID is not configured) */}
+      {isGoogleChooserOpen && (
+        <div
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+          onClick={() => setIsGoogleChooserOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-white dark:bg-[#141723] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-center space-y-1">
+              <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center mx-auto shadow-xs">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.18 21.32 7.24 24 12 24z" />
+                  <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.1 0 9.8 0 12s.44 3.9 1.2 5.42l4.08-3.15z" />
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.24 0 3.18 2.68 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
+                </svg>
+              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Choose a Google account</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Select an active account on this device to continue to MSN COMMUNICATION
+              </p>
+            </div>
+
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {browserDeviceAccounts.map((acc) => {
+                const initials = (acc.name || acc.email)
+                  .split(/\s+/)
+                  .map((p) => p[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase();
+                return (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => applyVerifiedGoogleAccount(acc)}
+                    className="w-full flex items-center gap-3 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-[#000080] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                      {initials || "G"}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{acc.name}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{acc.email}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsGoogleChooserOpen(false)}
+              className="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}

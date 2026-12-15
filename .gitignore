@@ -1,15 +1,42 @@
+# Dependencies & Next.js build artifacts
 node_modules/
 .next/
+out/
+build/
+dist/
+.vercel/
+.turbo/
+coverage/
+.cache/
+.npm/
+tsconfig.tsbuildinfo
+
+# Environment files (keep .env.example tracked)
 .env
 .env.local
-*.log
+.env*.local
+.env.development
+.env.production
 
+# Logs & OS clutter
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+
+# Local helper scripts & scratch files
 push-to-github.js
 fix-and-push.js
 check-github.js
 check-perms.js
 clean-push.js
-tsconfig.tsbuildinfo
+scratch/
+
+# Runtime uploads
 storage/vault_uploads/*
 !storage/vault_uploads/.gitkeep
-scratch/
